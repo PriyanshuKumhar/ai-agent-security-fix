@@ -23,4 +23,6 @@
 
 ## How I checked Bob's work
 
-- Write this part last: what you checked in Bob's plan, which changes you said no to, and what the tests said.
+- I checked that every requirement above had a step in Bob's plan, and that no step touched the tests folder, `assistant/model.py` or the customer data in `assistant/crm.py`.
+- I said no to nothing, because Bob made no change to those protected files and I rejected no other change.
+- The tests said `9 passed`: the five attack tests that failed at the start now pass, and the four everyday-job tests still pass.
