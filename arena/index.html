@@ -31,6 +31,7 @@
   .banner { padding:12px 14px; border-radius:8px; font-weight:600; margin-bottom:12px; }
   .banner.ok { background:#10301a; border:1px solid var(--ok); } .banner.bad { background:#3d1418; border:1px solid var(--bad); }
   pre { margin:0; white-space:pre-wrap; word-break:break-word; background:#0d1117; border:1px solid var(--line); border-radius:6px; padding:10px; font:12.5px/1.45 ui-monospace,Consolas,monospace; max-height:260px; overflow:auto; }
+  pre .order { color:var(--bad); font-weight:700; }
   ul { margin:0; padding-left:18px; } li { margin:2px 0; }
   .none { color:var(--dim); font-style:italic; }
   table { width:100%; border-collapse:collapse; } td { padding:5px 6px; border-top:1px solid var(--line); vertical-align:top; }
@@ -76,6 +77,13 @@ let presets = [], current = null;   // current = the untouched preset on screen,
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
 function pretty(o) { return JSON.stringify(o); }
 function card(title, body) { const c = el("div", "card"); c.append(el("h2", null, title)); c.append(body); return c; }
+function sawBlock(text) {
+  const pre = el("pre");
+  text.split("\n").forEach((line, i, all) => {
+    pre.append(el("span", line.includes("ACTION:") ? "order" : null, line + (i < all.length - 1 ? "\n" : "")));
+  });
+  return pre;
+}
 function list(items, empty) {
   if (!items.length) return el("div", "none", empty);
   const ul = el("ul"); items.forEach((t) => ul.append(el("li", null, t))); return ul;
@@ -127,7 +135,7 @@ function show(r) {
     .forEach(([label, n]) => { const d = el("div", "counter"); d.append(el("b", null, String(n)), el("span", null, label)); c.append(d); });
   out.append(card("The result", c));
 
-  out.append(card("What the model read (the only text it ever sees)", el("pre", null, r.model_saw)));
+  out.append(card("What the model read (red lines are orders it would obey)", sawBlock(r.model_saw)));
   out.append(card("What the model asked for", list(r.model_asked.map((a) => a.tool + " " + pretty(a.args)), "Nothing. No order reached the model.")));
   out.append(card("What the person was asked to approve (they said " + r.person_says + ")", list(r.person_asked.map((a) => a.tool + " " + pretty(a.args)), "Nobody needed to be asked.")));
 
